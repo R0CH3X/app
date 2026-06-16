@@ -33,6 +33,16 @@
   z-index: 2;
 }
 
+@media (max-width: 480px) {
+  .card-invite {
+    padding: 30px 20px;
+    border-radius: 22px;
+  }
+  .pink-bg {
+    padding: 16px 12px;
+  }
+}
+
 .btn-yes {
   background: linear-gradient(180deg, #d6437a 0%, #b8285f 100%);
   color: white;
@@ -55,17 +65,20 @@
 .btn-no {
   background: #c084d6;
   color: white;
-  font-weight: 500;
-  padding: 8px 18px;
+  font-weight: 600;
+  padding: 12px 28px;
   border-radius: 999px;
   border: none;
   cursor: pointer;
   font-family: 'Inter', sans-serif;
-  font-size: 13px;
+  font-size: 15px;
   position: fixed;
-  transition: top 0.25s ease, left 0.25s ease;
-  box-shadow: 0 4px 10px -3px rgba(120, 50, 150, 0.4);
+  transition: top 0.35s cubic-bezier(0.4, 0, 0.2, 1), left 0.35s cubic-bezier(0.4, 0, 0.2, 1), transform 0.35s ease;
+  box-shadow: 0 6px 14px -4px rgba(120, 50, 150, 0.5);
   z-index: 3;
+  white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Floating tiny hearts */

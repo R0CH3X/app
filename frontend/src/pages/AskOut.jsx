@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MousePointerClick } from "lucide-react";
 import FloatingHearts from "../components/FloatingHearts";
@@ -6,21 +6,32 @@ import FloatingHearts from "../components/FloatingHearts";
 const AskOut = () => {
   const navigate = useNavigate();
   const [hasMoved, setHasMoved] = useState(false);
-  const [noPos, setNoPos] = useState(null); // null = stick over the YES button (in-card)
+  const [noPos, setNoPos] = useState({ top: "50%", left: "50%" });
   const [moved, setMoved] = useState(0);
-  const cardRef = useRef(null);
 
-  const dodgeNo = () => {
-    const maxX = window.innerWidth - 90;
-    const maxY = window.innerHeight - 60;
+  // Estimate "no" button size to keep it inside the viewport.
+  const getBtnSize = () => {
+    const isMobile = window.innerWidth < 600;
+    return isMobile ? { w: 84, h: 44 } : { w: 96, h: 48 };
+  };
+
+  const dodgeNo = (e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    const { w, h } = getBtnSize();
+    const margin = 12;
+    const maxX = Math.max(margin, window.innerWidth - w - margin);
+    const maxY = Math.max(margin + 60, window.innerHeight - h - margin);
     const top = Math.max(60, Math.random() * maxY);
-    const left = Math.max(20, Math.random() * maxX);
+    const left = Math.max(margin, Math.random() * maxX);
     setHasMoved(true);
     setNoPos({ top: `${top}px`, left: `${left}px` });
     setMoved((m) => m + 1);
   };
 
-  const noSize = Math.max(0.55, 1 - moved * 0.06);
+  const noSize = Math.max(0.6, 1 - moved * 0.05);
 
   const handleYes = () => navigate("/yay");
 
@@ -28,7 +39,7 @@ const AskOut = () => {
     <div className="pink-bg">
       <FloatingHearts count={10} />
 
-      <div className="card-invite fade-in" ref={cardRef}>
+      <div className="card-invite fade-in">
         <div
           style={{
             width: 110,
@@ -48,39 +59,48 @@ const AskOut = () => {
 
         <h1
           className="font-serif-display"
-          style={{ color: "#4a1d2e", fontSize: 26, lineHeight: 1.25, margin: "0 0 28px", fontWeight: 600 }}
+          style={{
+            color: "#4a1d2e",
+            fontSize: "clamp(22px, 5.5vw, 26px)",
+            lineHeight: 1.25,
+            margin: "0 0 28px",
+            fontWeight: 600,
+          }}
         >
           <span style={{ color: "#d6437a" }}>❀</span> ¿Quieres salir conmigo,
           <br /> Jazmín? <span style={{ color: "#d6437a" }}>❀</span>
         </h1>
 
-        <div style={{ position: "relative", display: "inline-block" }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 10,
+            alignItems: "center",
+          }}
+        >
+          {!hasMoved && (
+            <button
+              className="btn-no"
+              style={{
+                position: "static",
+                transform: "none",
+              }}
+              onClick={dodgeNo}
+              onTouchStart={dodgeNo}
+            >
+              no 💔
+            </button>
+          )}
           <button className="btn-yes" onClick={handleYes}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
               <MousePointerClick size={14} /> SÍ <span>♥</span>
             </span>
           </button>
-
-          {!hasMoved && (
-            <button
-              className="btn-no"
-              style={{
-                position: "absolute",
-                top: "50%",
-                left: "50%",
-                transform: "translate(-50%, -50%)",
-              }}
-              onMouseEnter={dodgeNo}
-              onTouchStart={dodgeNo}
-              onClick={dodgeNo}
-            >
-              no 💔
-            </button>
-          )}
         </div>
       </div>
 
-      {hasMoved && noPos && (
+      {hasMoved && (
         <button
           className="btn-no"
           style={{
