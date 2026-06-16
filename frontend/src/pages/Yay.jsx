@@ -47,18 +47,15 @@ const Yay = () => {
             fontSize: 56,
           }}
         >
-          <span role="img" aria-label="sorpresa">🥹</span>
+          <span role="img" aria-label="sorpresa">✨</span>
         </div>
 
         <h1
           className="font-serif-display"
-          style={{ color: "#4a1d2e", fontSize: 24, lineHeight: 1.25, margin: "0 0 10px", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.3 }}
+          style={{ color: "#4a1d2e", fontSize: 22, lineHeight: 1.3, margin: "0 0 26px", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.3 }}
         >
-          ¿¿En serio dijiste que sí?? 😭
+          No esperaba que me dijeras que sí
         </h1>
-        <p style={{ color: "#6b3a4d", fontSize: 13, margin: "0 0 26px", fontStyle: "italic" }}>
-          Ya estaba listo para que dijeras que no 😅
-        </p>
 
         <button className="btn-yes" onClick={() => navigate("/date")}>
           okay okay! →

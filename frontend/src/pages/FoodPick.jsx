@@ -5,11 +5,9 @@ import { useDate } from "../context/DateContext";
 
 const vibes = [
   { key: "pizza", label: "Pizza", emoji: "🍕" },
-  { key: "sushi", label: "Sushi", emoji: "🍣" },
   { key: "burgers", label: "Burgers", emoji: "🍔" },
   { key: "pasta", label: "Pasta", emoji: "🍝" },
   { key: "tacos", label: "Tacos", emoji: "🌮" },
-  { key: "ramen", label: "Ramen", emoji: "🍜" },
 ];
 
 const FoodPick = () => {
@@ -36,15 +34,15 @@ const FoodPick = () => {
           elige tu vibe
         </p>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
           {vibes.map((v) => (
             <div
               key={v.key}
               className={`vibe-card ${vibe === v.key ? "selected" : ""}`}
               onClick={() => choose(v.key)}
             >
-              <div style={{ fontSize: 32, marginBottom: 4 }}>{v.emoji}</div>
-              <div style={{ color: "#4a1d2e", fontSize: 13, fontFamily: "'Playfair Display', serif" }}>
+              <div style={{ fontSize: 38, marginBottom: 4 }}>{v.emoji}</div>
+              <div style={{ color: "#4a1d2e", fontSize: 14, fontFamily: "'Playfair Display', serif" }}>
                 {v.label}
               </div>
             </div>

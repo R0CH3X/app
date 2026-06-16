@@ -1,20 +1,22 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MousePointerClick } from "lucide-react";
 import FloatingHearts from "../components/FloatingHearts";
 
 const AskOut = () => {
   const navigate = useNavigate();
-  const [noPos, setNoPos] = useState({ top: "50%", left: "auto", right: "20px" });
+  const [hasMoved, setHasMoved] = useState(false);
+  const [noPos, setNoPos] = useState(null); // null = stick over the YES button (in-card)
   const [moved, setMoved] = useState(0);
-  const noBtnRef = useRef(null);
+  const cardRef = useRef(null);
 
   const dodgeNo = () => {
     const maxX = window.innerWidth - 90;
     const maxY = window.innerHeight - 60;
     const top = Math.max(60, Math.random() * maxY);
     const left = Math.max(20, Math.random() * maxX);
-    setNoPos({ top: `${top}px`, left: `${left}px`, right: "auto" });
+    setHasMoved(true);
+    setNoPos({ top: `${top}px`, left: `${left}px` });
     setMoved((m) => m + 1);
   };
 
@@ -26,7 +28,7 @@ const AskOut = () => {
     <div className="pink-bg">
       <FloatingHearts count={10} />
 
-      <div className="card-invite fade-in">
+      <div className="card-invite fade-in" ref={cardRef}>
         <div
           style={{
             width: 110,
@@ -52,23 +54,48 @@ const AskOut = () => {
           <br /> Jazmín? <span style={{ color: "#d6437a" }}>❀</span>
         </h1>
 
-        <button className="btn-yes" onClick={handleYes}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <MousePointerClick size={14} /> SÍ <span>♥</span>
-          </span>
-        </button>
+        <div style={{ position: "relative", display: "inline-block" }}>
+          <button className="btn-yes" onClick={handleYes}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <MousePointerClick size={14} /> SÍ <span>♥</span>
+            </span>
+          </button>
+
+          {!hasMoved && (
+            <button
+              className="btn-no"
+              style={{
+                position: "absolute",
+                top: "50%",
+                left: "50%",
+                transform: "translate(-50%, -50%)",
+              }}
+              onMouseEnter={dodgeNo}
+              onTouchStart={dodgeNo}
+              onClick={dodgeNo}
+            >
+              no 💔
+            </button>
+          )}
+        </div>
       </div>
 
-      <button
-        ref={noBtnRef}
-        className="btn-no"
-        style={{ top: noPos.top, left: noPos.left, right: noPos.right, transform: `scale(${noSize})` }}
-        onMouseEnter={dodgeNo}
-        onTouchStart={dodgeNo}
-        onClick={dodgeNo}
-      >
-        no 💔
-      </button>
+      {hasMoved && noPos && (
+        <button
+          className="btn-no"
+          style={{
+            top: noPos.top,
+            left: noPos.left,
+            right: "auto",
+            transform: `scale(${noSize})`,
+          }}
+          onMouseEnter={dodgeNo}
+          onTouchStart={dodgeNo}
+          onClick={dodgeNo}
+        >
+          no 💔
+        </button>
+      )}
     </div>
   );
 };

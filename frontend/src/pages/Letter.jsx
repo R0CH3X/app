@@ -36,15 +36,14 @@ const Letter = () => {
 
         <p style={{ color: "#6b3a4d", fontSize: 13.5, lineHeight: 1.6, margin: "0 0 10px" }}>
           pero no importa, igual sé que te encanta <b>NY</b> y la idea sigue en
-          pie. tú dime cuándo y nos vamos. mientras tanto, esta primera cita va
-          por mi cuenta:
-          <b> {prettyDate}</b>{time ? <>, a las <b>{time}</b></> : null}
+          pie. tú dime cuándo y nos vamos. esta primera cita queda fijada para
+          <b> {prettyDate}</b>{time ? <>, paso por ti a las <b>{time}</b></> : null}
           {vibe ? <>, con vibe de <b>{vibe}</b></> : null}.
         </p>
 
         <p style={{ color: "#6b3a4d", fontSize: 11.5, fontStyle: "italic", margin: "16px 0 14px", textAlign: "center" }}>
-          P.D. la gente normal manda un mensajito. Yo te hice una página entera,
-          solo para ti. No es gran cosa.
+          P.D. La gente normal manda un mensajito de texto aburrido. Yo preferí
+          programarte una página entera solo para ti. No es la gran cosa.
         </p>
 
         <div style={{ textAlign: "center", fontSize: 22 }}>💌</div>

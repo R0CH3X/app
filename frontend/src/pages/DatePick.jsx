@@ -4,12 +4,14 @@ import FloatingHearts from "../components/FloatingHearts";
 import { useDate } from "../context/DateContext";
 
 const times = [
+  "10:00 AM",
+  "11:00 AM",
   "12:00 PM (almuerzo)",
+  "1:00 PM",
   "2:00 PM",
+  "3:00 PM",
   "4:00 PM",
-  "6:00 PM (la clásica)",
-  "7:30 PM",
-  "9:00 PM (cenita)",
+  "5:00 PM",
 ];
 
 const DatePick = () => {
@@ -43,7 +45,7 @@ const DatePick = () => {
         />
 
         <label style={{ display: "block", color: "#6b3a4d", fontSize: 13, marginBottom: 6, fontWeight: 500 }}>
-          ¿A qué hora?
+          ¿A qué hora paso por ti?
         </label>
         <select
           value={time}
