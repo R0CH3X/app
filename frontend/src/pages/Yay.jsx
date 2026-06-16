@@ -47,7 +47,7 @@ const Yay = () => {
             fontSize: 56,
           }}
         >
-          <span role="img" aria-label="sorpresa">✨</span>
+          <span role="img" aria-label="sorprendido">😱</span>
         </div>
 
         <h1
