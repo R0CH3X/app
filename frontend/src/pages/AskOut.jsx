@@ -1,7 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MousePointerClick } from "lucide-react";
-import ReelsChrome from "../components/ReelsChrome";
 import FloatingHearts from "../components/FloatingHearts";
 
 const AskOut = () => {
@@ -19,7 +18,6 @@ const AskOut = () => {
     setMoved((m) => m + 1);
   };
 
-  // size shrinks each dodge
   const noSize = Math.max(0.55, 1 - moved * 0.06);
 
   const handleYes = () => navigate("/yay");
@@ -27,7 +25,6 @@ const AskOut = () => {
   return (
     <div className="pink-bg">
       <FloatingHearts count={10} />
-      <ReelsChrome />
 
       <div className="card-invite fade-in">
         <div
@@ -44,7 +41,7 @@ const AskOut = () => {
             fontSize: 56,
           }}
         >
-          <span role="img" aria-label="heart">💌</span>
+          <span role="img" aria-label="carta">💌</span>
         </div>
 
         <h1

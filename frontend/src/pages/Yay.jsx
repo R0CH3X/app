@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import ReelsChrome from "../components/ReelsChrome";
 
 const Yay = () => {
   const navigate = useNavigate();
@@ -18,7 +17,6 @@ const Yay = () => {
 
   return (
     <div className="pink-bg">
-      <ReelsChrome />
       {confetti.map((c, i) => (
         <div
           key={i}
@@ -49,7 +47,7 @@ const Yay = () => {
             fontSize: 56,
           }}
         >
-          <span role="img" aria-label="surprise">🥹</span>
+          <span role="img" aria-label="sorpresa">🥹</span>
         </div>
 
         <h1

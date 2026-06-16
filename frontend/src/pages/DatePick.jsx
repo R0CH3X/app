@@ -1,6 +1,5 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import ReelsChrome from "../components/ReelsChrome";
 import FloatingHearts from "../components/FloatingHearts";
 import { useDate } from "../context/DateContext";
 
@@ -22,10 +21,9 @@ const DatePick = () => {
   return (
     <div className="pink-bg">
       <FloatingHearts count={8} />
-      <ReelsChrome />
 
       <div className="card-invite fade-in" style={{ textAlign: "left" }}>
-        <div style={{ textAlign: "center", fontSize: 38, marginBottom: 8 }}>📅 🐾</div>
+        <div style={{ textAlign: "center", fontSize: 38, marginBottom: 8 }}>📅</div>
         <h1
           className="font-serif-display"
           style={{ color: "#4a1d2e", fontSize: 26, textAlign: "center", margin: "0 0 26px", fontWeight: 600 }}
@@ -34,7 +32,7 @@ const DatePick = () => {
         </h1>
 
         <label style={{ display: "block", color: "#6b3a4d", fontSize: 13, marginBottom: 6, fontWeight: 500 }}>
-          Elige un día 🗓️
+          Elige un día
         </label>
         <input
           type="date"
@@ -45,7 +43,7 @@ const DatePick = () => {
         />
 
         <label style={{ display: "block", color: "#6b3a4d", fontSize: 13, marginBottom: 6, fontWeight: 500 }}>
-          ¿A qué hora? ⏰
+          ¿A qué hora?
         </label>
         <select
           value={time}

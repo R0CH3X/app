@@ -1,6 +1,5 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import ReelsChrome from "../components/ReelsChrome";
 import FloatingHearts from "../components/FloatingHearts";
 import { useDate } from "../context/DateContext";
 
@@ -25,14 +24,13 @@ const FoodPick = () => {
   return (
     <div className="pink-bg">
       <FloatingHearts count={8} />
-      <ReelsChrome />
 
       <div className="card-invite fade-in">
         <h1
           className="font-serif-display"
           style={{ color: "#4a1d2e", fontSize: 26, margin: "0 0 4px", fontWeight: 600 }}
         >
-          ¿Qué se nos antoja? 🍽️✨
+          ¿Qué se nos antoja? ✨
         </h1>
         <p style={{ color: "#6b3a4d", fontSize: 13, margin: "0 0 22px", fontStyle: "italic" }}>
           elige tu vibe
