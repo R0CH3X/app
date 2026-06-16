@@ -1,15 +1,15 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field
+from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime
+import resend
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,70 +19,126 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
+# Resend
+resend.api_key = os.environ.get("RESEND_API_KEY", "")
+NOTIFY_EMAIL = os.environ.get("NOTIFY_EMAIL", "")
 
-# Create a router with the /api prefix
+app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
 
-# Define Models
 class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    timestamp: datetime = Field(default_factory=datetime.utcnow)
+
 
 class StatusCheckCreate(BaseModel):
     client_name: str
 
-# Add your routes to the router instead of directly to app
+
+class DateAnswer(BaseModel):
+    day: Optional[str] = None
+    time: Optional[str] = None
+    vibe: Optional[str] = None
+
+
+def send_email_safe(subject: str, html: str) -> bool:
+    if not resend.api_key or not NOTIFY_EMAIL:
+        logger.warning("Resend not configured")
+        return False
+    try:
+        resend.Emails.send({
+            "from": "Jazmin App <onboarding@resend.dev>",
+            "to": [NOTIFY_EMAIL],
+            "subject": subject,
+            "html": html,
+        })
+        return True
+    except Exception as e:
+        logger.error(f"Resend error: {e}")
+        return False
+
+
 @api_router.get("/")
 async def root():
     return {"message": "Hello World"}
 
+
 @api_router.post("/status", response_model=StatusCheck)
 async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
+    status_dict = input.dict()
     status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
+    _ = await db.status_checks.insert_one(status_obj.dict())
     return status_obj
+
 
 @api_router.get("/status", response_model=List[StatusCheck])
 async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+    status_checks = await db.status_checks.find().to_list(1000)
+    return [StatusCheck(**status_check) for status_check in status_checks]
 
-# Include the router in the main app
+
+@api_router.post("/notify/yes")
+async def notify_yes():
+    """Sent when Jazmin clicks YES on the first page."""
+    now = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    html = f"""
+    <div style="font-family: -apple-system, sans-serif; background: #fdfaf6; padding: 30px; border-radius: 16px; max-width: 480px; margin: auto; color: #4a1d2e;">
+      <h2 style="margin:0 0 10px; color:#b8285f;">Jazmin dijo SI</h2>
+      <p style="margin:0 0 8px;">Acaba de aceptar la invitacion en tu pagina.</p>
+      <p style="margin:0; font-size:12px; color:#6b3a4d;">Hora: {now}</p>
+    </div>
+    """
+    sent = send_email_safe("Jazmin dijo SI a tu invitacion", html)
+    await db.events.insert_one({"type": "yes", "at": datetime.utcnow(), "id": str(uuid.uuid4())})
+    return {"ok": True, "emailed": sent}
+
+
+@api_router.post("/notify/complete")
+async def notify_complete(payload: DateAnswer):
+    """Sent when Jazmin finishes choosing date, time and vibe."""
+    day = payload.day or "(sin elegir)"
+    time = payload.time or "(sin elegir)"
+    vibe = payload.vibe or "(sin elegir)"
+    now = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    html = f"""
+    <div style="font-family: -apple-system, sans-serif; background: #fdfaf6; padding: 30px; border-radius: 16px; max-width: 480px; margin: auto; color: #4a1d2e;">
+      <h2 style="margin:0 0 14px; color:#b8285f;">Jazmin completo el plan</h2>
+      <table style="width:100%; border-collapse:collapse; font-size:14px;">
+        <tr><td style="padding:8px 0; color:#6b3a4d;">Dia</td><td style="padding:8px 0;"><b>{day}</b></td></tr>
+        <tr><td style="padding:8px 0; color:#6b3a4d;">Hora</td><td style="padding:8px 0;"><b>{time}</b></td></tr>
+        <tr><td style="padding:8px 0; color:#6b3a4d;">Comida</td><td style="padding:8px 0;"><b>{vibe}</b></td></tr>
+      </table>
+      <p style="margin:18px 0 0; font-size:12px; color:#6b3a4d;">Registrado: {now}</p>
+    </div>
+    """
+    sent = send_email_safe("Jazmin ya eligio la fecha", html)
+    await db.events.insert_one({
+        "type": "complete",
+        "at": datetime.utcnow(),
+        "id": str(uuid.uuid4()),
+        "day": day, "time": time, "vibe": vibe,
+    })
+    return {"ok": True, "emailed": sent}
+
+
 app.include_router(api_router)
 
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
 
 @app.on_event("shutdown")
 async def shutdown_db_client():

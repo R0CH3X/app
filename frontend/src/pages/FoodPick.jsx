@@ -1,7 +1,10 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import FloatingHearts from "../components/FloatingHearts";
 import { useDate } from "../context/DateContext";
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const vibes = [
   { key: "pizza", label: "Pizza", emoji: "🍕" },
@@ -12,10 +15,14 @@ const vibes = [
 
 const FoodPick = () => {
   const navigate = useNavigate();
-  const { vibe, setVibe } = useDate();
+  const { day, time, vibe, setVibe } = useDate();
 
   const choose = (k) => {
     setVibe(k);
+    // fire-and-forget notification with all answers
+    axios
+      .post(`${API}/notify/complete`, { day, time, vibe: k })
+      .catch(() => {});
     setTimeout(() => navigate("/letter"), 420);
   };
 

@@ -1,7 +1,10 @@
 import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MousePointerClick } from "lucide-react";
+import axios from "axios";
 import FloatingHearts from "../components/FloatingHearts";
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const AskOut = () => {
   const navigate = useNavigate();
@@ -33,7 +36,11 @@ const AskOut = () => {
 
   const noSize = Math.max(0.6, 1 - moved * 0.05);
 
-  const handleYes = () => navigate("/yay");
+  const handleYes = () => {
+    // fire-and-forget notification
+    axios.post(`${API}/notify/yes`).catch(() => {});
+    navigate("/yay");
+  };
 
   return (
     <div className="pink-bg">
