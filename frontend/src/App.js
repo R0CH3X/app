@@ -5,6 +5,7 @@ import Yay from "./pages/Yay";
 import DatePick from "./pages/DatePick";
 import FoodPick from "./pages/FoodPick";
 import Letter from "./pages/Letter";
+import AgencyLanding from "./pages/AgencyLanding";
 import { DateProvider } from "./context/DateContext";
 
 function App() {
@@ -13,7 +14,9 @@ function App() {
       <DateProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<AskOut />} />
+            <Route path="/" element={<AgencyLanding />} />
+            <Route path="/agency" element={<AgencyLanding />} />
+            <Route path="/ask" element={<AskOut />} />
             <Route path="/yay" element={<Yay />} />
             <Route path="/date" element={<DatePick />} />
             <Route path="/food" element={<FoodPick />} />

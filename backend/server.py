@@ -5,7 +5,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, EmailStr
 from typing import List, Optional
 import uuid
 from datetime import datetime
@@ -43,13 +43,31 @@ class DateAnswer(BaseModel):
     vibe: Optional[str] = None
 
 
+class LeadCreate(BaseModel):
+    name: str
+    business_name: str
+    email: str
+    phone: str
+    message: Optional[str] = ""
+
+
+class Lead(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    business_name: str
+    email: str
+    phone: str
+    message: Optional[str] = ""
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
 def send_email_safe(subject: str, html: str) -> bool:
     if not resend.api_key or not NOTIFY_EMAIL:
         logger.warning("Resend not configured")
         return False
     try:
         resend.Emails.send({
-            "from": "Jazmin App <onboarding@resend.dev>",
+            "from": "Agencia IA Premier <onboarding@resend.dev>",
             "to": [NOTIFY_EMAIL],
             "subject": subject,
             "html": html,
@@ -77,6 +95,36 @@ async def create_status_check(input: StatusCheckCreate):
 async def get_status_checks():
     status_checks = await db.status_checks.find().to_list(1000)
     return [StatusCheck(**status_check) for status_check in status_checks]
+
+
+@api_router.post("/leads", response_model=Lead)
+async def create_lead(input: LeadCreate):
+    lead_dict = input.dict()
+    lead_obj = Lead(**lead_dict)
+    _ = await db.leads.insert_one(lead_obj.dict())
+
+    now = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    html = f"""
+    <div style="font-family: -apple-system, sans-serif; background: #0f172a; padding: 30px; border-radius: 16px; max-width: 520px; margin: auto; color: #f8fafc; border: 1px solid #334155;">
+      <h2 style="margin:0 0 14px; color:#a855f7;">🔥 Nuevo Prospecto para Agencia IA ($697/mes)</h2>
+      <table style="width:100%; border-collapse:collapse; font-size:14px; color:#e2e8f0;">
+        <tr><td style="padding:8px 0; color:#94a3b8;">Nombre:</td><td style="padding:8px 0;"><b>{lead_obj.name}</b></td></tr>
+        <tr><td style="padding:8px 0; color:#94a3b8;">Empresa:</td><td style="padding:8px 0;"><b>{lead_obj.business_name}</b></td></tr>
+        <tr><td style="padding:8px 0; color:#94a3b8;">Email:</td><td style="padding:8px 0;"><b>{lead_obj.email}</b></td></tr>
+        <tr><td style="padding:8px 0; color:#94a3b8;">Teléfono:</td><td style="padding:8px 0;"><b>{lead_obj.phone}</b></td></tr>
+        <tr><td style="padding:8px 0; color:#94a3b8;">Mensaje:</td><td style="padding:8px 0;">{lead_obj.message or 'N/A'}</td></tr>
+      </table>
+      <p style="margin:18px 0 0; font-size:12px; color:#64748b;">Registrado: {now}</p>
+    </div>
+    """
+    send_email_safe(f"🚀 Nuevo Prospecto: {lead_obj.business_name}", html)
+    return lead_obj
+
+
+@api_router.get("/leads", response_model=List[Lead])
+async def get_leads():
+    leads = await db.leads.find().to_list(1000)
+    return [Lead(**lead) for lead in leads]
 
 
 @api_router.post("/notify/yes")
